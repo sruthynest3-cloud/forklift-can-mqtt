@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
             send_can(sock, CAN_ID_MOTOR, tx); /* 1000 ms[cite: 1] */
         }
         tick++;
-        sleep(100000);
+        usleep(100000);
     }
 
     close(sock);

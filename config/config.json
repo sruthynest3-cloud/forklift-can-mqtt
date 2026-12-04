@@ -1,7 +1,8 @@
 {
   "vehicle_id": "FK001",
   "can_interface": "vcan0",
-  "mqtt_broker_ip": "192.168.50.2",
-  "mqtt_port": 1883,
-  "topic_prefix": "warehouse/forklift/FK001"
+  "mqtt_broker": "tcp://127.0.0.1:1883",
+  "topic_prefix": "warehouse/forklift",
+  "overtemp_threshold_c": 95.0,
+  "low_battery_threshold_pct": 20.0
 }

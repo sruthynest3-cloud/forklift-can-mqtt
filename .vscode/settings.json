@@ -1,0 +1,12 @@
+{
+  "remote.portsAttributes": {
+    "1883": {
+      "label": "Mosquitto MQTT",
+      "onAutoForward": "ignore"
+    },
+    "1880": {
+      "label": "Node-RED Dashboard",
+      "onAutoForward": "notify"
+    }
+  }
+}

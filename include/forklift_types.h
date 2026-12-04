@@ -42,7 +42,10 @@ typedef enum {
 typedef enum {
     CMD_START = 1,
     CMD_STOP = 2,
-    CMD_RESET_FAULT = 3
+    CMD_RESET_FAULT = 3,
+    CMD_INJECT_OVERTEMP = 4,
+    CMD_CLEAR_FAULT = 5,
+    CMD_CHARGE = 6
 } ForkliftCommand;
 
 typedef struct {
