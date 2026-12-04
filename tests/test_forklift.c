@@ -42,12 +42,15 @@ static void test_05_speed_max_boundary(void) {
     assert(t.motor_rpm == 3000);
 }
 
-static void test_06_charging_negative_current(void) {
+static void test_06_charging_negative_current_and_boundary(void) {
     ForkliftTelemetry t;
     forklift_init(&t);
     t.state = STATE_CHARGING;
+    t.battery_soc = 99;
     forklift_step_100ms(&t);
-    assert(t.battery_current < 0.0f && t.battery_soc == 86);
+    assert(t.battery_current < 0.0f && t.battery_soc == 100);
+    forklift_step_100ms(&t);
+    assert(t.battery_soc == 100); /* Boundary cap at 100% */
 }
 
 static void test_07_fault_blocks_start_and_reset(void) {
@@ -114,19 +117,54 @@ static void test_12_codec_invalid_dlc_negative(void) {
     assert(decode_motor_frame(bad, 0, &dst) == false);
 }
 
+static void test_13_cmd_inject_overtemp_and_clear_positive(void) {
+    ForkliftTelemetry t;
+    forklift_init(&t);
+    assert(forklift_handle_command(&t, CMD_INJECT_OVERTEMP) == true);
+    assert(t.state == STATE_FAULT && t.fault_code == FAULT_OVERTEMP && t.motor_temp == 115);
+    assert(forklift_handle_command(&t, CMD_CLEAR_FAULT) == true);
+    assert(t.state == STATE_OFF && t.fault_code == FAULT_NONE && t.motor_temp == 45);
+}
+
+static void test_14_motor_cooldown_when_stopped(void) {
+    ForkliftTelemetry t;
+    forklift_init(&t);
+    t.motor_temp = 50;
+    forklift_step_100ms(&t);
+    assert(t.motor_temp == 49);
+}
+
+static void test_15_stop_preserves_fault_state(void) {
+    ForkliftTelemetry t;
+    forklift_init(&t);
+    forklift_inject_fault(&t, FAULT_SENSOR);
+    assert(forklift_handle_command(&t, CMD_STOP) == true);
+    assert(t.state == STATE_FAULT);
+}
+
+static void test_16_encode_cmd_frame_positive(void) {
+    uint8_t raw[8] = {0xFF, 0xFF, 0, 0, 0, 0, 0, 0};
+    encode_cmd_frame(CMD_INJECT_OVERTEMP, raw);
+    assert(raw[0] == (uint8_t)CMD_INJECT_OVERTEMP && raw[1] == 0U);
+}
+
 int main(void) {
     test_01_initial_state();
     test_02_start_command_positive();
     test_03_stop_command_positive();
     test_04_invalid_command_negative();
     test_05_speed_max_boundary();
-    test_06_charging_negative_current();
+    test_06_charging_negative_current_and_boundary();
     test_07_fault_blocks_start_and_reset();
     test_08_fault_clear_and_reset_positive();
     test_09_motion_codec_roundtrip();
     test_10_battery_codec_signed_current();
     test_11_motor_codec_roundtrip();
     test_12_codec_invalid_dlc_negative();
-    printf("SUCCESS: All 12 automated unit tests passed!\n");
+    test_13_cmd_inject_overtemp_and_clear_positive();
+    test_14_motor_cooldown_when_stopped();
+    test_15_stop_preserves_fault_state();
+    test_16_encode_cmd_frame_positive();
+    printf("SUCCESS: All 16 simulator unit tests passed!\n");
     return 0;
 }

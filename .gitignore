@@ -1,6 +1,8 @@
 forklift_sim
 can_mqtt_gateway
 test_runner
+test_gateway_runner
+reports/
 *.gcno
 *.gcda
 *.gcov

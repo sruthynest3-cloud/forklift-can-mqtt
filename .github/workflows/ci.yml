@@ -10,11 +10,40 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
       - name: Install Dependencies
-        run: sudo apt-get update && sudo apt-get install -y build-essential cppcheck libcjson-dev libpaho-mqtt-dev
-      - name: Static Analysis
-        run: make lint
-      - name: Build Simulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cppcheck flawfinder libcjson-dev libpaho-mqtt-dev
+
+      - name: Static Analysis (cppcheck)
+        run: |
+          mkdir -p reports
+          cppcheck --enable=warning,style,performance --suppress=unusedFunction --suppress=constParameterCallback src/ include/ 2>&1 | tee reports/cppcheck-report.txt
+          make lint
+
+      - name: Security Scan (flawfinder & Secret Check)
+        run: |
+          mkdir -p reports
+          flawfinder --minlevel=4 --error-level=4 src/ include/ 2>&1 | tee reports/flawfinder-report.txt
+          if grep -rnE "(password|secret|api_key|private_key|BEGIN RSA PRIVATE KEY)" src/ include/ config/; then
+            echo "ERROR: Potential exposed secret found!"
+            exit 1
+          fi
+          echo "Secret scan passed: 0 exposed secrets." | tee reports/secret-scan.txt
+
+      - name: Build Simulator and Gateway
         run: make all
-      - name: Run Unit Tests & Coverage
-        run: make test
+
+      - name: Run Unit Tests and Measure Coverage
+        run: |
+          mkdir -p reports
+          make test 2>&1 | tee reports/test-and-coverage-report.txt
+
+      - name: Upload CI Reports Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-verification-reports
+          path: reports/
+          retention-days: 30
