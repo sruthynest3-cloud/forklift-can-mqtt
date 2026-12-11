@@ -15,7 +15,8 @@ void forklift_init(ForkliftTelemetry *t) {
     t->fault_code = FAULT_NONE;
 }
 
-bool forklift_handle_command(ForkliftTelemetry *t, uint8_t cmd) {
+bool forklift_handle_command(ForkliftTelemetry *t, uint8_t cmd) 
+{
     if (cmd == CMD_START) {
         if (t->state == STATE_FAULT || t->fault_code != FAULT_NONE || t->battery_soc == 0) {
             return false;
@@ -84,16 +85,19 @@ void forklift_clear_fault_condition(ForkliftTelemetry *t) {
     }
 }
 
-void forklift_step_100ms(ForkliftTelemetry *t) {
+void forklift_step_100ms(ForkliftTelemetry *t) 
+{
     t->motion_counter++;
-    if (t->state == STATE_MOVING) {
+    if (t->state == STATE_MOVING) 
+    {
         if (t->speed_kmh < 15.0f) t->speed_kmh += 0.2f;
         if (t->speed_kmh > 15.0f) t->speed_kmh = 15.0f;
         t->motor_rpm = (uint16_t)(t->speed_kmh * 200.0f);
         t->motor_torque = 45;
         t->battery_current = 24.5f;
         if (t->battery_voltage > 42.0f) t->battery_voltage -= 0.001f;
-        if (t->motion_counter % 10 == 0 && t->battery_soc > 0) {
+        if (t->motion_counter % 10 == 0 && t->battery_soc > 0) 
+        {
             t->battery_soc -= 1;
         }
         if (t->motor_temp < 65) t->motor_temp += 1;
@@ -117,13 +121,14 @@ void forklift_step_100ms(ForkliftTelemetry *t) {
         t->battery_current = -15.0f;
         t->bat_state = BAT_CHARGING;
         if (t->battery_voltage < 52.0f) t->battery_voltage += 0.02f;
-        if (t->battery_soc < 100) {
+        if (t->battery_soc < 100) 
+         {
             t->battery_soc += 1;
         }
         if (t->battery_soc >= 100) {
             t->bat_state = BAT_NORMAL;
         }
-    } else {
+    } else {//t->state=STATE_OFF || t->state=STATE_IDLE
         t->speed_kmh = 0.0f;
         t->motor_rpm = 0;
         t->motor_torque = 0;
