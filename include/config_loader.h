@@ -14,7 +14,7 @@ typedef struct {
     double low_battery_threshold_pct;
 } AppConfig;
 
-void config_set_defaults(AppConfig *cfg);
-bool config_load_file(const char *filepath, AppConfig *cfg);
+void config_set_defaults(AppConfig *cfg);//Initializes configuration with default values
+bool config_load_file(const char *filepath, AppConfig *cfg);//Reads configuration from a JSON file
 
-#endif /* CONFIG_LOADER_H */
+#endif /* CONFIG_LOADER_H *///Without a header guard, the compiler might encounter the same structure definition multiple times.

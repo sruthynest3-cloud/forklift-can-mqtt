@@ -3,9 +3,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static void copy_str_field(const cJSON *root, const char *key, char *dst, size_t max_len) {
+//To load the forklift application's configuration settings from a JSON file instead of hardcoding every setting inside the C program.
+//config.json->config_loader.c->appconfig structure(stores the extracted values in c variables->mqtt gateway
+
+static void copy_str_field(const cJSON *root, const char *key, char *dst, size_t max_len) //root->pointer to parsed json object,key->name of the json field,dst->destination array,max_len->max destination size
+{
     const cJSON *item = cJSON_GetObjectItemCaseSensitive(root, key);
-    if (cJSON_IsString(item) && (item->valuestring != NULL)) {
+    if (cJSON_IsString(item) && (item->valuestring != NULL)) //Is the JSON value a string   and Is the string pointer not NULL?
+    {
         snprintf(dst, max_len, "%s", item->valuestring);
     }
 }

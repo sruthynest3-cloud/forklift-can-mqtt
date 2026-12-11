@@ -1,35 +1,958 @@
 [
-    {"id": "tab_fk001", "type": "tab", "label": "Forklift FK001", "disabled": false, "info": ""},
-    {"id": "in_motion", "type": "mqtt in", "z": "tab_fk001", "name": "Motion", "topic": "warehouse/forklift/FK001/motion", "qos": "0", "datatype": "json", "broker": "broker_vm2", "inputs": 0, "x": 110, "y": 100, "wires": [["fn_state", "fn_speed", "fn_rpm"]]},
-    {"id": "in_bat", "type": "mqtt in", "z": "tab_fk001", "name": "Battery", "topic": "warehouse/forklift/FK001/battery", "qos": "0", "datatype": "json", "broker": "broker_vm2", "inputs": 0, "x": 110, "y": 200, "wires": [["fn_soc", "fn_volt"]]},
-    {"id": "in_motor", "type": "mqtt in", "z": "tab_fk001", "name": "Motor", "topic": "warehouse/forklift/FK001/motor", "qos": "0", "datatype": "json", "broker": "broker_vm2", "inputs": 0, "x": 110, "y": 300, "wires": [["fn_mtemp", "fn_fault"]]},
-    {"id": "in_status", "type": "mqtt in", "z": "tab_fk001", "name": "Status", "topic": "warehouse/forklift/FK001/status", "qos": "1", "datatype": "json", "broker": "broker_vm2", "inputs": 0, "x": 110, "y": 400, "wires": [["fn_online"]]},
-    {"id": "fn_state", "type": "change", "z": "tab_fk001", "name": "state", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.state", "tot": "msg"}], "x": 310, "y": 80, "wires": [["ui_state"]]},
-    {"id": "fn_speed", "type": "change", "z": "tab_fk001", "name": "speed", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.speed_kmh", "tot": "msg"}], "x": 310, "y": 120, "wires": [["ui_speed"]]},
-    {"id": "fn_rpm", "type": "change", "z": "tab_fk001", "name": "rpm", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.motor_rpm", "tot": "msg"}], "x": 310, "y": 160, "wires": [["ui_rpm"]]},
-    {"id": "fn_soc", "type": "change", "z": "tab_fk001", "name": "soc", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.soc_pct", "tot": "msg"}], "x": 310, "y": 200, "wires": [["ui_soc"]]},
-    {"id": "fn_volt", "type": "change", "z": "tab_fk001", "name": "voltage", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.voltage_v", "tot": "msg"}], "x": 310, "y": 240, "wires": [["ui_volt"]]},
-    {"id": "fn_mtemp", "type": "change", "z": "tab_fk001", "name": "motor_temp", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.motor_temp_c", "tot": "msg"}], "x": 320, "y": 280, "wires": [["ui_mtemp"]]},
-    {"id": "fn_fault", "type": "change", "z": "tab_fk001", "name": "fault", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.fault", "tot": "msg"}], "x": 310, "y": 320, "wires": [["ui_fault"]]},
-    {"id": "fn_online", "type": "change", "z": "tab_fk001", "name": "online", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload.online", "tot": "msg"}], "x": 310, "y": 400, "wires": [["ui_online"]]},
-    {"id": "ui_online", "type": "ui_text", "z": "tab_fk001", "group": "grp_status", "order": 1, "width": 0, "height": 0, "name": "Gateway Online", "label": "Gateway Online", "format": "{{msg.payload}}", "layout": "row-spread", "x": 540, "y": 400, "wires": []},
-    {"id": "ui_state", "type": "ui_text", "z": "tab_fk001", "group": "grp_status", "order": 2, "width": 0, "height": 0, "name": "Vehicle State", "label": "FSM State", "format": "{{msg.payload}}", "layout": "row-spread", "x": 530, "y": 80, "wires": []},
-    {"id": "ui_fault", "type": "ui_text", "z": "tab_fk001", "group": "grp_status", "order": 3, "width": 0, "height": 0, "name": "Fault Code", "label": "Fault Status", "format": "{{msg.payload}}", "layout": "row-spread", "x": 530, "y": 320, "wires": []},
-    {"id": "ui_speed", "type": "ui_gauge", "z": "tab_fk001", "name": "Speed", "group": "grp_motion", "order": 1, "width": 0, "height": 0, "gtype": "gage", "title": "Speed", "label": "km/h", "format": "{{value | number:0}}", "min": 0, "max": 15, "colors": ["#10b981", "#f59e0b", "#ef4444"], "seg1": "10", "seg2": "13", "diff": false, "x": 520, "y": 120, "wires": []},
-    {"id": "ui_rpm", "type": "ui_gauge", "z": "tab_fk001", "name": "Motor RPM", "group": "grp_motion", "order": 2, "width": 0, "height": 0, "gtype": "gage", "title": "Motor RPM", "label": "RPM", "format": "{{value | number:0}}", "min": 0, "max": 3000, "colors": ["#10b981", "#f59e0b", "#ef4444"], "seg1": "2000", "seg2": "2600", "x": 530, "y": 160, "wires": []},
-    {"id": "ui_soc", "type": "ui_gauge", "z": "tab_fk001", "name": "Battery SoC", "group": "grp_power", "order": 1, "width": 0, "height": 0, "gtype": "gage", "title": "Battery SoC", "label": "%", "format": "{{value | number:0}}", "min": 0, "max": 100, "colors": ["#ef4444", "#f59e0b", "#10b981"], "seg1": "20", "seg2": "50", "x": 530, "y": 200, "wires": []},
-    {"id": "ui_volt", "type": "ui_text", "z": "tab_fk001", "group": "grp_power", "order": 2, "width": 0, "height": 0, "name": "Battery Voltage", "label": "Battery Voltage", "format": "{{value | number:1}} V", "layout": "row-spread", "x": 540, "y": 240, "wires": []},
-    {"id": "ui_mtemp", "type": "ui_gauge", "z": "tab_fk001", "name": "Motor Temp", "group": "grp_power", "order": 3, "width": 0, "height": 0, "gtype": "gage", "title": "Motor Temp", "label": "°C", "format": "{{value | number:0}}", "min": 20, "max": 120, "colors": ["#10b981", "#f59e0b", "#ef4444"], "seg1": "70", "seg2": "95", "x": 530, "y": 280, "wires": []},
-    {"id": "btn_start", "type": "ui_button", "z": "tab_fk001", "name": "START", "group": "grp_status", "order": 4, "width": 3, "height": 1, "passthru": false, "label": "START", "color": "#ffffff", "bgcolor": "#16a34a", "icon": "play_arrow", "payload": "{\"cmd\":\"START\"}", "payloadType": "str", "topic": "warehouse/forklift/FK001/cmd", "x": 120, "y": 500, "wires": [["out_cmd"]]},
-    {"id": "btn_stop", "type": "ui_button", "z": "tab_fk001", "name": "STOP", "group": "grp_status", "order": 5, "width": 3, "height": 1, "passthru": false, "label": "STOP", "color": "#ffffff", "bgcolor": "#475569", "icon": "stop", "payload": "{\"cmd\":\"STOP\"}", "payloadType": "str", "topic": "warehouse/forklift/FK001/cmd", "x": 120, "y": 540, "wires": [["out_cmd"]]},
-    {"id": "btn_fault", "type": "ui_button", "z": "tab_fk001", "name": "INJECT FAULT", "group": "grp_status", "order": 6, "width": 3, "height": 1, "passthru": false, "label": "INJECT FAULT", "color": "#ffffff", "bgcolor": "#dc2626", "icon": "warning", "payload": "{\"cmd\":\"INJECT_FAULT\"}", "payloadType": "str", "topic": "warehouse/forklift/FK001/cmd", "x": 140, "y": 580, "wires": [["out_cmd"]]},
-    {"id": "btn_reset", "type": "ui_button", "z": "tab_fk001", "name": "RESET FAULT", "group": "grp_status", "order": 7, "width": 3, "height": 1, "passthru": false, "label": "RESET FAULT", "color": "#ffffff", "bgcolor": "#d97706", "icon": "refresh", "payload": "{\"cmd\":\"RESET_FAULT\"}", "payloadType": "str", "topic": "warehouse/forklift/FK001/cmd", "x": 140, "y": 620, "wires": [["out_cmd"]]},
-    {"id": "btn_charge", "type": "ui_button", "z": "tab_fk001", "name": "CHARGE", "group": "grp_status", "order": 8, "width": 6, "height": 1, "passthru": false, "label": "CHARGE BATTERY", "color": "#ffffff", "bgcolor": "#0284c7", "icon": "flash_on", "payload": "{\"cmd\":\"CHARGE\"}", "payloadType": "str", "topic": "warehouse/forklift/FK001/cmd", "x": 130, "y": 660, "wires": [["out_cmd"]]},
-    {"id": "out_cmd", "type": "mqtt out", "z": "tab_fk001", "name": "Publish Cmd", "topic": "", "qos": "1", "retain": "false", "broker": "broker_vm2", "x": 410, "y": 580, "wires": []},
-    {"id": "ui_custom_css", "type": "ui_template", "z": "tab_fk001", "group": "", "name": "Industrial HMI Styles", "order": 0, "width": 0, "height": 0, "format": "<style>body.nr-dashboard-theme{background-color:#0b1120!important;font-family:'Segoe UI',Roboto,sans-serif!important}body.nr-dashboard-theme md-toolbar{background:linear-gradient(90deg,#0f172a 0%,#1e293b 100%)!important;color:#f8fafc!important;border-bottom:1px solid #334155!important}body.nr-dashboard-theme ui-card-panel{background-color:#111827!important;border:1px solid #1f2937!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}body.nr-dashboard-theme ui-card-panel md-card{background-color:#182234!important;border:1px solid #263349!important;border-radius:8px!important;color:#f8fafc!important}.nr-dashboard-cardtitle{color:#38bdf8!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;font-size:.85rem!important;border-bottom:1px solid #1e293b!important;padding-bottom:8px!important;margin-bottom:8px!important}.nr-dashboard-text .label{color:#94a3b8!important;font-size:.95rem!important}.nr-dashboard-text .value{color:#38bdf8!important;font-weight:700!important;font-family:Consolas,monospace!important;font-size:1.1rem!important}.nr-dashboard-button button{border-radius:8px!important;font-weight:600!important;letter-spacing:.04em!important}.nr-dashboard-gauge text{fill:#f8fafc!important}.nr-dashboard-gauge path[fill='#edebeb'],.nr-dashboard-gauge path[fill='#cccccc']{fill:#283548!important}</style>", "storeOutMessages": false, "fwdInMessages": false, "resendOnRefresh": true, "templateScope": "global", "x": 540, "y": 480, "wires": []},
-    {"id": "broker_vm2", "type": "mqtt-broker", "name": "VM2 Mosquitto", "broker": "127.0.0.1", "port": "1883", "clientid": "nodered_fk001", "autoConnect": true, "usetls": false, "protocolVersion": "4", "keepalive": "60", "cleansession": true, "autoUnsubscribe": true},
-    {"id": "grp_status", "type": "ui_group", "name": "Vehicle Status & Control", "tab": "ui_tab_1", "order": 1, "disp": true, "width": "6", "collapse": false},
-    {"id": "grp_motion", "type": "ui_group", "name": "Motion Telemetry (0x100)", "tab": "ui_tab_1", "order": 2, "disp": true, "width": "6", "collapse": false},
-    {"id": "grp_power", "type": "ui_group", "name": "Battery & Motor (0x101 / 0x102)", "tab": "ui_tab_1", "order": 3, "disp": true, "width": "6", "collapse": false},
-    {"id": "ui_tab_1", "type": "ui_tab", "name": "Forklift FK001 — Telemetry & Control", "icon": "local_shipping", "order": 1}
+    {
+        "id": "tab_fk001",
+        "type": "tab",
+        "label": "Forklift FK001",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "in_motion",
+        "type": "mqtt in",
+        "z": "tab_fk001",
+        "name": "Motion",
+        "topic": "warehouse/forklift/FK001/motion",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_vm2",
+        "inputs": 0,
+        "x": 110,
+        "y": 100,
+        "wires": [
+            [
+                "fn_state",
+                "fn_dir",
+                "fn_speed",
+                "fn_rpm",
+                "trig_fresh"
+            ]
+        ]
+    },
+    {
+        "id": "in_bat",
+        "type": "mqtt in",
+        "z": "tab_fk001",
+        "name": "Battery",
+        "topic": "warehouse/forklift/FK001/battery",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_vm2",
+        "inputs": 0,
+        "x": 110,
+        "y": 240,
+        "wires": [
+            [
+                "fn_soc",
+                "fn_volt",
+                "fn_curr",
+                "fn_btemp",
+                "fn_bat_clear"
+            ]
+        ]
+    },
+    {
+        "id": "in_motor",
+        "type": "mqtt in",
+        "z": "tab_fk001",
+        "name": "Motor",
+        "topic": "warehouse/forklift/FK001/motor",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_vm2",
+        "inputs": 0,
+        "x": 110,
+        "y": 380,
+        "wires": [
+            [
+                "fn_mtemp",
+                "fn_ctemp",
+                "fn_fault"
+            ]
+        ]
+    },
+    {
+        "id": "in_status",
+        "type": "mqtt in",
+        "z": "tab_fk001",
+        "name": "Status",
+        "topic": "warehouse/forklift/FK001/status",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_vm2",
+        "inputs": 0,
+        "x": 110,
+        "y": 480,
+        "wires": [
+            [
+                "fn_online"
+            ]
+        ]
+    },
+    {
+        "id": "in_alert",
+        "type": "mqtt in",
+        "z": "tab_fk001",
+        "name": "Alert",
+        "topic": "warehouse/forklift/FK001/alert",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_vm2",
+        "inputs": 0,
+        "x": 110,
+        "y": 540,
+        "wires": [
+            [
+                "fn_alert"
+            ]
+        ]
+    },
+    {
+        "id": "in_ack",
+        "type": "mqtt in",
+        "z": "tab_fk001",
+        "name": "Cmd Ack",
+        "topic": "warehouse/forklift/FK001/ack",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_vm2",
+        "inputs": 0,
+        "x": 110,
+        "y": 600,
+        "wires": [
+            [
+                "fn_ack"
+            ]
+        ]
+    },
+    {
+        "id": "fn_state",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "state",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.state",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 60,
+        "wires": [
+            [
+                "ui_state"
+            ]
+        ]
+    },
+    {
+        "id": "fn_dir",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "direction",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.direction",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 100,
+        "wires": [
+            [
+                "ui_dir"
+            ]
+        ]
+    },
+    {
+        "id": "fn_speed",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "speed",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.speed_kmh",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 140,
+        "wires": [
+            [
+                "ui_speed"
+            ]
+        ]
+    },
+    {
+        "id": "fn_rpm",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "rpm",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.motor_rpm",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 180,
+        "wires": [
+            [
+                "ui_rpm"
+            ]
+        ]
+    },
+    {
+        "id": "trig_fresh",
+        "type": "trigger",
+        "z": "tab_fk001",
+        "name": "3s Watchdog",
+        "op1": "OK (Live)",
+        "op2": "STALE DATA (>3s)",
+        "op1type": "str",
+        "op2type": "str",
+        "duration": "3",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "topic": "topic",
+        "outputs": 1,
+        "x": 330,
+        "y": 220,
+        "wires": [
+            [
+                "ui_fresh"
+            ]
+        ]
+    },
+    {
+        "id": "fn_soc",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "soc",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.soc_pct",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 260,
+        "wires": [
+            [
+                "ui_soc"
+            ]
+        ]
+    },
+    {
+        "id": "fn_volt",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "voltage",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.voltage_v",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 300,
+        "wires": [
+            [
+                "ui_volt"
+            ]
+        ]
+    },
+    {
+        "id": "fn_curr",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "current",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.current_a",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 340,
+        "wires": [
+            [
+                "ui_curr"
+            ]
+        ]
+    },
+    {
+        "id": "fn_btemp",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "bat_temp",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.temp_c",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 380,
+        "wires": [
+            [
+                "ui_btemp"
+            ]
+        ]
+    },
+    {
+        "id": "fn_bat_clear",
+        "type": "function",
+        "z": "tab_fk001",
+        "name": "clear_bat_alert",
+        "func": "if (msg.payload.bat_state === \"CHARGING\") {\n    msg.payload = \"CHARGING\";\n    return msg;\n}\nif (msg.payload.bat_state === \"NORMAL\") {\n    msg.payload = \"NONE\";\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 340,
+        "y": 420,
+        "wires": [
+            [
+                "ui_alert"
+            ]
+        ]
+    },
+    {
+        "id": "fn_mtemp",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "motor_temp",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.motor_temp_c",
+                "tot": "msg"
+            }
+        ],
+        "x": 330,
+        "y": 460,
+        "wires": [
+            [
+                "ui_mtemp"
+            ]
+        ]
+    },
+    {
+        "id": "fn_ctemp",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "ctrl_temp",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.controller_temp_c",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 500,
+        "wires": [
+            [
+                "ui_ctemp"
+            ]
+        ]
+    },
+    {
+        "id": "fn_fault",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "fault",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.fault",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 540,
+        "wires": [
+            [
+                "ui_fault"
+            ]
+        ]
+    },
+    {
+        "id": "fn_online",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "online",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.online",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 580,
+        "wires": [
+            [
+                "ui_online"
+            ]
+        ]
+    },
+    {
+        "id": "fn_alert",
+        "type": "change",
+        "z": "tab_fk001",
+        "name": "alert_type",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.alert",
+                "tot": "msg"
+            }
+        ],
+        "x": 320,
+        "y": 620,
+        "wires": [
+            [
+                "ui_alert"
+            ]
+        ]
+    },
+    {
+        "id": "fn_ack",
+        "type": "function",
+        "z": "tab_fk001",
+        "name": "format_ack",
+        "func": "var status = msg.payload.accepted ? \"ACCEPTED\" : \"REJECTED\";\nmsg.payload = \"CMD \" + msg.payload.cmd + \" - \" + status;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 330,
+        "y": 660,
+        "wires": [
+            [
+                "ui_ack"
+            ]
+        ]
+    },
+    {
+        "id": "ui_online",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_status",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Gateway Online",
+        "label": "Gateway Online",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 560,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "ui_state",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_status",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Vehicle State",
+        "label": "FSM State",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 550,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "ui_fault",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_status",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Fault Code",
+        "label": "Fault Status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 550,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "ui_alert",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_status",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "Active Alert",
+        "label": "Active Alert",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 550,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "ui_fresh",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_status",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "name": "Telemetry Freshness",
+        "label": "Telemetry Feed",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 570,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "ui_ack",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_status",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "name": "Last Cmd Ack",
+        "label": "Last Cmd Ack",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 550,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "ui_speed",
+        "type": "ui_gauge",
+        "z": "tab_fk001",
+        "name": "Speed",
+        "group": "grp_motion",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Speed",
+        "label": "km/h",
+        "format": "{{value | number:0}}",
+        "min": 0,
+        "max": 15,
+        "colors": [
+            "#10b981",
+            "#f59e0b",
+            "#ef4444"
+        ],
+        "seg1": "10",
+        "seg2": "13",
+        "diff": false,
+        "x": 540,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "ui_rpm",
+        "type": "ui_gauge",
+        "z": "tab_fk001",
+        "name": "Motor RPM",
+        "group": "grp_motion",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Motor RPM",
+        "label": "RPM",
+        "format": "{{value | number:0}}",
+        "min": 0,
+        "max": 3000,
+        "colors": [
+            "#10b981",
+            "#f59e0b",
+            "#ef4444"
+        ],
+        "seg1": "2000",
+        "seg2": "2600",
+        "x": 550,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "ui_dir",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_motion",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Direction",
+        "label": "Direction",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 540,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "ui_soc",
+        "type": "ui_gauge",
+        "z": "tab_fk001",
+        "name": "Battery SoC",
+        "group": "grp_power",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Battery SoC",
+        "label": "%",
+        "format": "{{value | number:0}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#ef4444",
+            "#f59e0b",
+            "#10b981"
+        ],
+        "seg1": "20",
+        "seg2": "50",
+        "x": 550,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "ui_volt",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_power",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Battery Voltage",
+        "label": "Battery Voltage",
+        "format": "{{value | number:1}} V",
+        "layout": "row-spread",
+        "x": 560,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "ui_curr",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_power",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Battery Current",
+        "label": "Battery Current",
+        "format": "{{value | number:1}} A",
+        "layout": "row-spread",
+        "x": 560,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "ui_btemp",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_power",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "Battery Temp",
+        "label": "Battery Temp",
+        "format": "{{value | number:0}} \u00b0C",
+        "layout": "row-spread",
+        "x": 550,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "ui_mtemp",
+        "type": "ui_gauge",
+        "z": "tab_fk001",
+        "name": "Motor Temp",
+        "group": "grp_power",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Motor Temp",
+        "label": "\u00b0C",
+        "format": "{{value | number:0}}",
+        "min": 20,
+        "max": 120,
+        "colors": [
+            "#10b981",
+            "#f59e0b",
+            "#ef4444"
+        ],
+        "seg1": "70",
+        "seg2": "95",
+        "x": 550,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "ui_ctemp",
+        "type": "ui_text",
+        "z": "tab_fk001",
+        "group": "grp_power",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "name": "Controller Temp",
+        "label": "Controller Temp",
+        "format": "{{value | number:0}} \u00b0C",
+        "layout": "row-spread",
+        "x": 560,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "btn_start",
+        "type": "ui_button",
+        "z": "tab_fk001",
+        "name": "START",
+        "group": "grp_status",
+        "order": 7,
+        "width": 3,
+        "height": 1,
+        "passthru": false,
+        "label": "START",
+        "color": "#ffffff",
+        "bgcolor": "#16a34a",
+        "icon": "play_arrow",
+        "payload": "{\"cmd\":\"START\"}",
+        "payloadType": "str",
+        "topic": "warehouse/forklift/FK001/cmd",
+        "x": 120,
+        "y": 700,
+        "wires": [
+            [
+                "out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_stop",
+        "type": "ui_button",
+        "z": "tab_fk001",
+        "name": "STOP",
+        "group": "grp_status",
+        "order": 8,
+        "width": 3,
+        "height": 1,
+        "passthru": false,
+        "label": "STOP",
+        "color": "#ffffff",
+        "bgcolor": "#475569",
+        "icon": "stop",
+        "payload": "{\"cmd\":\"STOP\"}",
+        "payloadType": "str",
+        "topic": "warehouse/forklift/FK001/cmd",
+        "x": 120,
+        "y": 740,
+        "wires": [
+            [
+                "out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_fault",
+        "type": "ui_button",
+        "z": "tab_fk001",
+        "name": "INJECT FAULT",
+        "group": "grp_status",
+        "order": 9,
+        "width": 3,
+        "height": 1,
+        "passthru": false,
+        "label": "INJECT FAULT",
+        "color": "#ffffff",
+        "bgcolor": "#dc2626",
+        "icon": "warning",
+        "payload": "{\"cmd\":\"INJECT_FAULT\"}",
+        "payloadType": "str",
+        "topic": "warehouse/forklift/FK001/cmd",
+        "x": 140,
+        "y": 780,
+        "wires": [
+            [
+                "out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_reset",
+        "type": "ui_button",
+        "z": "tab_fk001",
+        "name": "RESET FAULT",
+        "group": "grp_status",
+        "order": 10,
+        "width": 3,
+        "height": 1,
+        "passthru": false,
+        "label": "RESET FAULT",
+        "color": "#ffffff",
+        "bgcolor": "#d97706",
+        "icon": "refresh",
+        "payload": "{\"cmd\":\"RESET_FAULT\"}",
+        "payloadType": "str",
+        "topic": "warehouse/forklift/FK001/cmd",
+        "x": 140,
+        "y": 820,
+        "wires": [
+            [
+                "out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_charge",
+        "type": "ui_button",
+        "z": "tab_fk001",
+        "name": "CHARGE",
+        "group": "grp_status",
+        "order": 11,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "label": "CHARGE BATTERY",
+        "color": "#ffffff",
+        "bgcolor": "#0284c7",
+        "icon": "flash_on",
+        "payload": "{\"cmd\":\"CHARGE\"}",
+        "payloadType": "str",
+        "topic": "warehouse/forklift/FK001/cmd",
+        "x": 130,
+        "y": 860,
+        "wires": [
+            [
+                "out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "out_cmd",
+        "type": "mqtt out",
+        "z": "tab_fk001",
+        "name": "Publish Cmd",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "broker": "broker_vm2",
+        "x": 410,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "ui_custom_css",
+        "type": "ui_template",
+        "z": "tab_fk001",
+        "group": "",
+        "name": "Industrial HMI Styles",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "format": "<style>body.nr-dashboard-theme{background-color:#0b1120!important;font-family:'Segoe UI',Roboto,sans-serif!important}body.nr-dashboard-theme md-toolbar{background:linear-gradient(90deg,#0f172a 0%,#1e293b 100%)!important;color:#f8fafc!important;border-bottom:1px solid #334155!important}body.nr-dashboard-theme ui-card-panel{background-color:#111827!important;border:1px solid #1f2937!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}body.nr-dashboard-theme ui-card-panel md-card{background-color:#182234!important;border:1px solid #263349!important;border-radius:8px!important;color:#f8fafc!important}.nr-dashboard-cardtitle{color:#38bdf8!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;font-size:.85rem!important;border-bottom:1px solid #1e293b!important;padding-bottom:8px!important;margin-bottom:8px!important}.nr-dashboard-text .label{color:#94a3b8!important;font-size:.95rem!important}.nr-dashboard-text .value{color:#38bdf8!important;font-weight:700!important;font-family:Consolas,monospace!important;font-size:1.05rem!important}.nr-dashboard-button button{border-radius:8px!important;font-weight:600!important;letter-spacing:.04em!important}.nr-dashboard-gauge text{fill:#f8fafc!important}.nr-dashboard-gauge path[fill='#edebeb'],.nr-dashboard-gauge path[fill='#cccccc']{fill:#283548!important}</style>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "global",
+        "x": 560,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "broker_vm2",
+        "type": "mqtt-broker",
+        "name": "VM2 Mosquitto",
+        "broker": "127.0.0.1",
+        "port": "1883",
+        "clientid": "nodered_fk001",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true
+    },
+    {
+        "id": "grp_status",
+        "type": "ui_group",
+        "name": "Vehicle Status & Control",
+        "tab": "ui_tab_1",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "grp_motion",
+        "type": "ui_group",
+        "name": "Motion Telemetry (0x100)",
+        "tab": "ui_tab_1",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "grp_power",
+        "type": "ui_group",
+        "name": "Battery & Motor (0x101 / 0x102)",
+        "tab": "ui_tab_1",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "ui_tab_1",
+        "type": "ui_tab",
+        "name": "Forklift FK001 \u2014 Telemetry & Control",
+        "icon": "local_shipping",
+        "order": 1
+    }
 ]

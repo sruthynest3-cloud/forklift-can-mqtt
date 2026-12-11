@@ -1,0 +1,39 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: fk_mosquitto
+    network_mode: host
+    volumes:
+      - ./docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  forklift_sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fk_simulator
+    network_mode: host
+    command: ["./forklift_sim", "vcan0"]
+    restart: unless-stopped
+
+  can_mqtt_gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fk_gateway
+    network_mode: host
+    depends_on:
+      - mosquitto
+      - forklift_sim
+    command: ["./can_mqtt_gateway", "config/config.json"]
+    restart: unless-stopped
+
+  node-red:
+    build:
+      context: .
+      dockerfile: Dockerfile.nodered
+    container_name: fk_nodered
+    network_mode: host
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
